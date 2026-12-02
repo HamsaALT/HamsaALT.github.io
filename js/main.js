@@ -62,6 +62,13 @@ const PROJECTS = [
       { src: "images/projects/vikarbro/shift.jpg", width: 1280, height: 720 }
     ],
     demo: "vikarbro"
+  },
+  {
+    slug: "ask-studyreg",
+    title: "ask-studyreg",
+    status: "inProgress",
+    tech: ["Python", "FastAPI", "PostgreSQL", "pgvector", "Docker", "pytest"],
+    code: "https://github.com/HamsaALT/ask-studyreg"
   }
 ];
 const PROJECT_PLACEHOLDERS = 3;
@@ -461,6 +468,26 @@ const TEXT = {
           { label: "Tests", text: "Unit tests for the rules engine, including the exact 11-hour boundary and ISO-week edges. Integration tests on PostgreSQL 16 in Testcontainers, including two substitutes accepting the same shift in parallel, where exactly one must win. The build fails below 80% line coverage." },
           { label: "Design", text: "The rules engine is a plain Java class with no Spring or database. Keycloak has two roles, manager and substitute, and the interface is in Danish with English one click away." }
         ]
+      },
+      "ask-studyreg": {
+        summary: "Exam rules and curricula are spread over long documents that few students read in full. I'm building a chatbot that answers questions about them and cites the exact section.",
+        kind: "Chatbot for AAU study rules, in progress",
+        intro: [
+          "ask-studyreg will answer students' questions about study regulations and exam rules at Aalborg University, starting with Software Engineering. It uses retrieval-augmented generation (RAG): it first finds the relevant sections in the official documents, every answer cites the section it comes from, and it says \"I don't know\" when the documents don't cover the question.",
+          "It is in progress. Milestone 2 of 7 is done: the documents are parsed, split into chunks by section, embedded and stored in a database. The question endpoint, an evaluation set and a chat interface come next."
+        ],
+        features: [
+          { title: "Keeps section numbers", text: "Each document numbers its sections differently, so each source declares its heading style. Headings are checked against the document's own table of contents, so numbered lists and footnotes are not mistaken for sections." },
+          { title: "Cites the exact spot", text: "Chunks are at most 300 words with a 50-word overlap, and every chunk keeps its section number, title and page or anchor, so an answer can link to the exact place in the document." },
+          { title: "Danish and English", text: "A local multilingual embedding model puts Danish and English text in the same vector space, so the curricula in Danish and the exam rules in English can be searched together." },
+          { title: "Public sources only", text: "Only public AAU documents. They are downloaded by a script and not committed to the repository, and staff names in the module descriptions are dropped during ingestion." }
+        ],
+        runs: [
+          { label: "Services", text: "PostgreSQL 16 with pgvector in Docker Compose, with an HNSW index for similarity search, and a FastAPI backend in Python 3.12." },
+          { label: "Ingestion", text: "pypdf and BeautifulSoup parse the documents, and `intfloat/multilingual-e5-base` embeds them locally. Running it again replaces a document's chunks, so there are no duplicates." },
+          { label: "Tests", text: "pytest unit tests that need no database, integration tests against the real database and documents, and ruff for linting." },
+          { label: "Next", text: "An `/ask` endpoint with citations, an evaluation set of 50 questions, and a React chat interface in Danish with English one click away." }
+        ]
       }
     }
   },
@@ -824,6 +851,26 @@ const TEXT = {
           { label: "Pipeline", text: "GitHub Actions bygger og tester backend og frontend parallelt og bygger derefter Docker-images, når begge er grønne." },
           { label: "Tests", text: "Unittests af regelmotoren, også den præcise grænse på 11 timer og ugeskift efter ISO-uger. Integrationstests på PostgreSQL 16 i Testcontainers, blandt andet to vikarer, der siger ja til den samme vagt samtidig, hvor præcis én skal vinde. Buildet fejler under 80 % linjedækning." },
           { label: "Opbygning", text: "Regelmotoren er en almindelig Java-klasse uden Spring eller database. Keycloak har to roller, leder og vikar, og brugerfladen er på dansk med engelsk ét klik væk." }
+        ]
+      },
+      "ask-studyreg": {
+        summary: "Eksamensregler og studieordninger er lange dokumenter, som få studerende læser helt. Jeg bygger en chatbot, der svarer på spørgsmål om dem og henviser til den præcise paragraf.",
+        kind: "Chatbot om studieregler på AAU, i gang",
+        intro: [
+          "ask-studyreg skal svare på studerendes spørgsmål om studieordninger og eksamensregler på Aalborg Universitet, først for Software. Den bruger retrieval-augmented generation (RAG): den finder først de relevante afsnit i de officielle dokumenter, hvert svar henviser til det afsnit, det kommer fra, og den siger \"Det ved jeg ikke\", når dokumenterne ikke dækker spørgsmålet.",
+          "Projektet er i gang. Milepæl 2 af 7 er færdig: dokumenterne bliver læst ind, delt op efter afsnit, lavet til vektorer og gemt i en database. Derefter kommer selve spørgsmålsendpointet, et evalueringssæt og en chatbrugerflade."
+        ],
+        features: [
+          { title: "Beholder afsnitsnumrene", text: "Hvert dokument nummererer sine afsnit forskelligt, så hver kilde angiver sin egen overskriftsstil. Overskrifterne bliver tjekket mod dokumentets egen indholdsfortegnelse, så nummererede lister og fodnoter ikke bliver taget for afsnit." },
+          { title: "Henviser til det præcise sted", text: "Bidderne er højst 300 ord med 50 ords overlap, og hver bid beholder sit afsnitsnummer, sin titel og sin side eller ankerlink, så et svar kan linke til det præcise sted i dokumentet." },
+          { title: "Dansk og engelsk", text: "En lokal flersproget embedding-model lægger dansk og engelsk tekst i det samme vektorrum, så de danske studieordninger og de engelske eksamensregler kan søges i sammen." },
+          { title: "Kun offentlige kilder", text: "Kun offentlige dokumenter fra AAU. De bliver hentet af et script og ikke committet til repositoriet, og navne på ansatte i modulbeskrivelserne bliver fjernet under indlæsningen." }
+        ],
+        runs: [
+          { label: "Tjenester", text: "PostgreSQL 16 med pgvector i Docker Compose, med et HNSW-indeks til lighedssøgning, og en FastAPI-backend i Python 3.12." },
+          { label: "Indlæsning", text: "pypdf og BeautifulSoup læser dokumenterne, og `intfloat/multilingual-e5-base` laver dem til vektorer lokalt. Kører man den igen, bliver et dokuments bidder erstattet, så der ikke kommer dubletter." },
+          { label: "Tests", text: "Unittests i pytest, der ikke kræver en database, integrationstests mod den rigtige database og de rigtige dokumenter, og ruff til linting." },
+          { label: "Næste skridt", text: "Et `/ask`-endpoint med kildehenvisninger, et evalueringssæt med 50 spørgsmål og en chatbrugerflade i React på dansk med engelsk ét klik væk." }
         ]
       }
     }
