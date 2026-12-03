@@ -67,7 +67,7 @@ const PROJECTS = [
     slug: "ask-studyreg",
     title: "ask-studyreg",
     status: "inProgress",
-    tech: ["Python", "FastAPI", "PostgreSQL", "pgvector", "Docker", "pytest"],
+    tech: ["Python", "FastAPI", "PostgreSQL", "pgvector", "Claude API (LLM)", "Docker", "pytest"],
     code: "https://github.com/HamsaALT/ask-studyreg"
   }
 ];
